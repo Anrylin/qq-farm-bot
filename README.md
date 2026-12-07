@@ -2,7 +2,7 @@
 
 这里提供 QQ 农场助手的正式发布版和安装包。应用源码单独维护，此仓库不包含应用源码，也不需要部署者提供个人 GitHub 令牌。
 
-当前正式版本：**v2026.12.05.3** · [版本与更新记录](https://github.com/Anrylin/qq-farm-bot/releases)
+当前正式版本：**v2026.12.07.1** · [版本与更新记录](https://github.com/Anrylin/qq-farm-bot/releases)
 
 公开发布只展示版本号及通用发布提示，详细更新记录由私有源码仓库维护。
 
