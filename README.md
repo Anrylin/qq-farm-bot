@@ -2,7 +2,7 @@
 
 这里提供 QQ 农场助手的正式发布版和安装包。应用源码单独维护，此仓库不包含应用源码，也不需要部署者提供个人 GitHub 令牌。
 
-当前正式版本：**v2026.12.13.4** · [版本与更新记录](https://github.com/Anrylin/qq-farm-bot/releases)
+当前正式版本：**v2026.12.13.5** · [版本与更新记录](https://github.com/Anrylin/qq-farm-bot/releases)
 
 公开发布只展示版本号及通用发布提示，详细更新记录由私有源码仓库维护。
 
@@ -41,7 +41,9 @@ sudo bash install.sh --bind 0.0.0.0 --port 3007
 
 默认安装目录 `/opt/qqfarm`。首次登录为 `admin / admin`，请修改密码。已有实例请勿重复安装，进入「设置 → 系统 → 版本与在线更新」检查新版即可。
 
-更新源保持 `Anrylin/qq-farm-bot`，镜像保持 `ghcr.io/anrylin/qq-farm-bot`；旧通用部署沿用原地址。源码仓库调整不会要求部署者登录 GitHub。
+从 v2026.12.13.1 等旧网页首次跨会话协议更新时，先按[维护说明](DEPLOY.md)升级一次宿主机更新器，再回到原网页点击「检查更新」。跨协议更新会断开托管中的 QQ 会话，完成后需要重新扫码。
+
+更新源保持 `Anrylin/qq-farm-bot`，镜像保持 `ghcr.io/anrylin/qq-farm-bot`。旧通用部署沿用原地址。源码仓库调整不会要求部署者登录 GitHub。
 
 - [完整安装与维护说明](DEPLOY.md)
 - [正式版下载](https://github.com/Anrylin/qq-farm-bot/releases/latest)
