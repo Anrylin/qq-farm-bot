@@ -25,6 +25,8 @@ sudo bash install.sh
 sudo bash install.sh --bind 0.0.0.0 --port 3007
 ```
 
+若服务器直连 GHCR 较慢，首次安装可在命令末尾加 `--image-mirror auto`。安装器会按下文的公共代理顺序下载镜像，全部失败后尝试直连。后续在线更新沿用这组设置。省略该参数时默认直连 GHCR。
+
 然后打开 `http://<服务器IP>:3007`，首次使用 `admin / admin` 登录并修改密码。云服务器还需放行网站端口。更新器的 3917 端口无需对公网放行；它只绑定安装器创建的专用 Docker bridge 网关。若主机防火墙拦截容器访问宿主机，应允许该专用网络访问其网关的 TCP 3917，安装器会实际检查连通性。
 
 安装器会：
@@ -89,18 +91,18 @@ sudo journalctl -u qqfarm-online-update.service -n 100 --no-pager
 
 ### GHCR 容器镜像加速
 
-管理员在「设置 → 系统设置 → 版本更新 → 镜像加速」中选择「使用预设列表」，开启加速并保存即可。初次安装默认直连 GHCR。支持添加、删除、上移、下移和检测，最多保存 8 个地址，重复地址只尝试一次。设置保存在本实例的宿主机更新器中，重启后保留。
+管理员在「设置 → 系统 → 版本与在线更新 → 镜像加速」中选择「使用预设列表」，开启加速，确认直连回退开关后保存。支持添加、删除、上移、下移和检测，最多保存 8 个地址，重复地址只尝试一次。设置保存在本实例的宿主机更新器中，重启后保留。
 
-预设按以下顺序尝试。这些是第三方公共服务，可用性取决于服务器网络，请只保留可信的代理。
+预设按以下顺序尝试。代理由第三方运营，可用性取决于服务器网络及仓库访问策略，请只保留可信的代理。
 
-1. m.daocloud.io/ghcr.io
-2. ghcr.dockerproxy.net
-3. ghcr.m.daocloud.io
-4. ghcr.dockerproxy.com
+1. 南京大学镜像站 `ghcr.nju.edu.cn`
+2. DockerProxy `ghcr.dockerproxy.net`
+
+**旧版无法下载新版时**，支持多代理的旧面板可直接按上述顺序手动填写地址，开启加速并保存，再重新检查更新。仅支持一个代理时可先填第一个地址。新版网页也能在旧的多代理更新器上选择这组预设。更新应用不会自动替换已保存的列表。
 
 「检测」从宿主机读取正式版镜像清单，最长等待 20 秒，不下载镜像层，也不更改顺序。检测结果仅供参考。实际更新时，拉取失败、连续 90 秒没有输出或镜像校验失败，更新器会在同一次更新中自动换到下一个代理，并在进度日志中显示原因。单次拉取最长 20 分钟。所有代理均失败后默认尝试 GHCR 直连一次。关闭「所有代理失败后直连 GHCR」可禁止这次回退。所有地址都失败时会结束本次更新并保持当前应用运行。
 
-旧版已启用单个预设地址或 ghcr.nju.edu.cn、ghcr.1ms.run、ghcr.1panel.live 的实例，升级更新器后会保留原首选地址，并自动追加其余预设。自定义私有代理不会自动添加公共地址。手动保存的列表始终优先，兼容字段 imageMirror 保存首个地址，有序数组 imageMirrors 保存完整列表。
+旧版仅配置过一个内置公共代理的实例，升级更新器后会保留原首选地址，并自动追加其余新预设。自定义私有代理不会自动添加公共地址。手动保存的列表始终优先，兼容字段 `imageMirror` 保存首个地址，有序数组 `imageMirrors` 保存完整列表。
 
 例如，服务商要求用 `registry.example.com/ghcr.io` 时，发布镜像
 `ghcr.io/anrylin/qq-farm-bot@sha256:<摘要>` 会通过
@@ -128,7 +130,7 @@ sudo bash install.sh --dir /opt/qqfarm --upgrade-updater
 sudo bash install.sh --dir /opt/qqfarm --upgrade-updater --image-mirror auto
 ```
 
-`auto` 会用上面的 4 个公共代理替换原代理设置，并开启全部失败后直连 GHCR。要指定自己的代理，可将 `auto` 换成用英文逗号分隔的仓库前缀，例如 `mirror.example.com/ghcr.io,ghcr.example.org`。要保留已有设置，请省略 `--image-mirror auto`。升级应用后也可在网页修改或关闭。不要使用 `--resume`、`--enable-sessions` 代替 `--upgrade-updater`。
+`auto` 会用上面的两个公共代理替换原代理设置，并开启全部失败后直连 GHCR。要指定自己的代理，可将 `auto` 换成用英文逗号分隔的仓库前缀，例如 `mirror.example.com/ghcr.io,ghcr.example.org`。要保留已有设置，请省略 `--image-mirror auto`。升级应用后也可在网页修改或关闭。继续安装时使用 `--resume`，安装器会沿用首次选择的代理设置。
 
 源码部署在源码更新卡片旁也提供「镜像加速」，使用支持 Git 协议的 GitHub HTTPS 代理前缀。它临时拉取当前远程分支并仅允许快进合并，不改写仓库的远程地址；凭据写在远程 URL 中时不会发送到代理。该设置与上述容器镜像代理独立。
 
