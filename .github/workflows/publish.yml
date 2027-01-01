@@ -24,9 +24,12 @@ jobs:
           import json, os, re, hashlib
           from pathlib import Path
           manifest = json.loads(Path('farm-update.json').read_text())
+          assert set(manifest) == {'format','version','imageRef','publishedAt','commit','sessionProtocol','updateKeyHash','notes'}
+          assert manifest['format'] == 2 and re.fullmatch(r'[a-f0-9]{64}', manifest['updateKeyHash'])
+          assert re.fullmatch(r'[a-f0-9]{40}', manifest['commit'])
           assert manifest['version'] == os.environ['RELEASE_VERSION']
           assert re.fullmatch(r'v[a-zA-Z0-9._-]+', manifest['version'])
-          assert re.fullmatch(r'ghcr.io/[a-z0-9._-]+/[a-z0-9._/-]+@sha256:[a-f0-9]{64}', manifest['image'])
+          assert re.fullmatch(r'ghcr.io/[a-z0-9._-]+/[a-z0-9._/-]+@sha256:[a-f0-9]{64}', manifest['imageRef'])
           assert re.fullmatch(r'[a-f0-9]{64}', manifest['sessionProtocol'])
           expected = {'README.md','DEPLOY.md','RELEASE_NOTES.md','farm-update.json','qqfarm-deploy.tar.gz','SHA256SUMS','.github/workflows/publish.yml'}
           expected.update('docs/images/'+name+'.png' for name in ['login-desktop','login-mobile','overview-desktop','overview-mobile','activity-desktop'])
